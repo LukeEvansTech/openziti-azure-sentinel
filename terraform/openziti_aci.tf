@@ -50,6 +50,9 @@ locals {
   # exec 3>&1. The events: append is guarded against a duplicate top-level key,
   # same as the VM cloud-init did. Handler field names (connectionString/queue/
   # bufferSize/format) verified against v2.0.0 controller/events/servicebus_logger.go.
+  # entityChange is limited to the entity types in its include list. The names are
+  # the v2.0.0 store names (controller/db); the controller does not start with a
+  # name it does not know, so check them when the image version changes.
   controller_boot_script = <<-EOT
     set -euo pipefail
     exec 3>&1
@@ -69,10 +72,14 @@ locals {
       serviceBusLogger:
         subscriptions:
           - type: authentication
-          - type: apiSession
-          - type: session
           - type: circuit
           - type: entityChange
+            include:
+              - services
+              - servicePolicies
+              - edgeRouterPolicies
+              - serviceEdgeRouterPolicies
+              - identities
         handler:
           type: servicebus
           format: json
