@@ -1,3 +1,5 @@
+# The query keeps only identities over the limit in a five-minute bin, so the
+# rule raises an alert when the query returns any row (threshold 0).
 resource "azurerm_sentinel_alert_rule_scheduled" "auth_failures" {
   count                      = var.enable_analytics_rules ? 1 : 0
   name                       = "openziti-auth-failure-spike-${local.suffix}"
@@ -7,7 +9,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "auth_failures" {
   query_frequency            = "PT15M"
   query_period               = "PT1H"
   trigger_operator           = "GreaterThan"
-  trigger_threshold          = 5
+  trigger_threshold          = 0
   tactics                    = ["CredentialAccess"]
   query                      = <<-KQL
     OpenZitiEvents_CL
