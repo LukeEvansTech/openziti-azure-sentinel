@@ -27,7 +27,23 @@ For the full data flow and design rationale, see
   - Cause: the OpenZiti `servicebus` sink does a non-blocking send and drops
     events when its `bufferSize` fills. Watch for the `service bus queue full` log
     line on the controller.
-  - Fix: raise `bufferSize` in the sink config for bursty runs.
+  - Fix: raise `bufferSize` in the sink config for bursty runs. Each entry under
+    `events:` has its own buffer.
+
+- **One event type stops arriving while the others continue.**
+  - Cause: each entry under `events:` has its own handler, so one can stop
+    sending on its own. Look for a repeated `error sending message to service bus`
+    line on the controller.
+  - Fix: restart the controller, which starts every handler again with an empty
+    buffer. Events that were still waiting in the buffer are not sent.
+
+- **The "OpenZiti event table silent" rule raises an alert.**
+  - Cause: `OpenZitiEvents_CL` received no event of any type for
+    `event_silence_period`. The controller is stopped, the events do not reach the
+    table, or the network is quiet for longer than the period.
+  - Fix: check that the controller runs, then its log and the other entries in
+    this section. Raise `event_silence_period` if the network is normally quiet for
+    that long.
 
 - **Controller reconnects endlessly and no messages arrive.**
   - Cause: a bad SAS key or wrong queue name. The sink treats `401`/`403`/`404`

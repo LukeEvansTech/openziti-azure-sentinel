@@ -22,7 +22,8 @@ lives in the DCR.
 - A Python Azure Function (Y1 Consumption) that forwards each event.
 - A DCE + DCR with an ingestion-time KQL transform.
 - The `OpenZitiEvents_CL` Sentinel custom table.
-- Two scheduled analytics rules (authentication-failure spike, configuration change).
+- Three scheduled analytics rules (authentication-failure spike, configuration change,
+  event silence).
 - A workbook with event-volume, authentication, and configuration-change panels.
 - An optional self-contained demo controller on Azure Container Instances that emits
   real authentication events, so you can watch the pipeline work end-to-end.

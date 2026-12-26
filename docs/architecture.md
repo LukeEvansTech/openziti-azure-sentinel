@@ -37,7 +37,7 @@ Monitor Logs Ingestion API using its system-assigned managed identity, which
 holds **Monitoring Metrics Publisher** on the Data Collection Rule. The event
 reaches the DCR through the Data Collection Endpoint, an ingestion-time KQL
 transform projects the columns, and the row lands in the `OpenZitiEvents_CL`
-custom table in Log Analytics. Two scheduled Sentinel analytics rules and a
+custom table in Log Analytics. Three scheduled Sentinel analytics rules and a
 workbook read from that table.
 
 ## Component rationale
@@ -51,6 +51,11 @@ controller and a **Listen-only** rule for the Function. The controller side
 must be a SAS connection string because the OpenZiti `servicebus` sink has no
 managed-identity path in the shipped code; it is the one unavoidable shared key
 in the design.
+
+The controller config has one `servicebus` entry for each event type. The
+controller gives every entry its own handler, buffer and connection, so the event
+types are sent independently of each other. All entries use the same queue and
+the same Send-only rule.
 
 ### Function hosting
 
@@ -105,10 +110,10 @@ events (success and failure) flow with no routers and no data plane.
 
 ### Analytics rules
 
-The two scheduled rules take their names from the per-deploy random suffix (for
+The three scheduled rules take their names from the per-deploy random suffix (for
 example `openziti-auth-failure-spike-<suffix>`). Sentinel keys a rule's ID on its
 name and holds a deleted ID in a cooldown, so suffixing the names means a
-redeploy never collides with a just-deleted rule. Both rules `depends_on` the
+redeploy never collides with a just-deleted rule. All rules `depends_on` the
 custom table: they only reference the table inside a KQL string, not as a
 resource, so without the explicit dependency Terraform would schedule them before
 the table exists and Sentinel would reject the query.

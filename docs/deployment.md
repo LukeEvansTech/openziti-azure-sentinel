@@ -79,10 +79,26 @@ the queue is `openziti-events`):
 
 ```yaml
 events:
-  serviceBusLogger:
+  authenticationLogger:
     subscriptions:
       - type: authentication
+    handler:
+      type: servicebus
+      format: json
+      connectionString: "<servicebus_send_connection_string output>"
+      queue: openziti-events
+      bufferSize: 100
+  circuitLogger:
+    subscriptions:
       - type: circuit
+    handler:
+      type: servicebus
+      format: json
+      connectionString: "<servicebus_send_connection_string output>"
+      queue: openziti-events
+      bufferSize: 100
+  entityChangeLogger:
+    subscriptions:
       - type: entityChange
         include:
           - services
@@ -97,6 +113,11 @@ events:
       queue: openziti-events
       bufferSize: 100
 ```
+
+Each entry under `events:` gets its own handler, buffer and connection, so the event types
+are sent independently of each other. If your config already has a single `serviceBusLogger`
+entry for these types, replace it: with both, every event is sent twice. The controller
+reads the file at start, so restart it after the change.
 
 `include` limits `entityChange` to the listed entity types. The names are those of OpenZiti
 v2.0.0, and the controller does not start with a name it does not know.
@@ -131,7 +152,8 @@ a worked configuration.
 | `deploy_demo_controller` | `true` | Stand up a self-contained OpenZiti demo controller (plus an event-generator sidecar) on ACI, wired to the pipeline. Set `false` in production and point your own controller at the queue. |
 | `create_workspace` | `true` | Create a Log Analytics workspace + Sentinel. Set `false` to target an existing central workspace via `workspace_resource_id`. |
 | `workspace_resource_id` | `""` | Existing Log Analytics workspace resource ID, used when `create_workspace = false`. |
-| `enable_analytics_rules` | `true` | Deploy the two scheduled analytics rules. Requires the target workspace to be Sentinel-onboarded. |
+| `enable_analytics_rules` | `true` | Deploy the three scheduled analytics rules. Requires the target workspace to be Sentinel-onboarded. |
+| `event_silence_period` | `PT1H` | How long the table may receive no events before a Sentinel rule alerts: `PT1H` to `PT23H`, or `P1D` to `P14D`. Raise it for a network that is normally quiet for longer. |
 | `retention_in_days` | `30` | Workspace/table retention (PerGB2018 floor is 30; must be >= the target workspace retention when reusing one). |
 | `resource_provider_registrations` | `extended` | azurerm resource-provider registration mode. Use `none` on governed subscriptions with providers pre-registered. |
 | `budget_amount` | `20` | Monthly resource-group budget amount, in your billing currency, for the alert. `0` disables the budget. |
