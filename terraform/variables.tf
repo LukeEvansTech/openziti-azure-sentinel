@@ -41,8 +41,20 @@ variable "workspace_resource_id" {
 
 variable "enable_analytics_rules" {
   type        = bool
-  description = "Deploy the two Sentinel scheduled analytics rules. Requires the target workspace to be Sentinel-onboarded (always true when create_workspace = true; set true when pointing at an already-onboarded central workspace)."
+  description = "Deploy the Sentinel scheduled analytics rules. Requires the target workspace to be Sentinel-onboarded (always true when create_workspace = true; set true when pointing at an already-onboarded central workspace)."
   default     = true
+}
+
+variable "event_silence_period" {
+  type        = string
+  description = "How long OpenZitiEvents_CL may receive no events before a Sentinel rule alerts, as an ISO 8601 duration: PT1H to PT23H, or P1D to P14D. Raise it for an environment that is normally quiet for longer. Used only when enable_analytics_rules = true."
+  default     = "PT1H"
+
+  # Sentinel accepts at most 14 days for a scheduled rule's frequency and period.
+  validation {
+    condition     = can(regex("^(PT([1-9]|1[0-9]|2[0-3])H|P([1-9]|1[0-4])D)$", var.event_silence_period))
+    error_message = "The event_silence_period value must be whole hours from PT1H to PT23H, or whole days from P1D to P14D."
+  }
 }
 
 variable "retention_in_days" {
