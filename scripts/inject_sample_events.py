@@ -54,6 +54,17 @@ SAMPLES = [
         "initialState": None,
         "finalState": {"id": "svc1", "name": "demo-service"},
     },
+    {
+        "namespace": "entityChange",
+        "event_src_id": "ctrl1",
+        "timestamp": "2026-07-06T14:33:00Z",
+        "eventId": "e2",
+        "eventType": "created",
+        "metadata": {"author": {"type": "identity", "id": "id7"}},
+        "entityType": "servicePolicies",
+        "initialState": None,
+        "finalState": {"id": "sp1", "name": "demo-dial-policy"},
+    },
 ]
 
 

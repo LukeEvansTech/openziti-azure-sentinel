@@ -43,7 +43,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "entity_change" {
   query                      = <<-KQL
     OpenZitiEvents_CL
     | where Namespace == "entityChange"
-    | where EntityType in ("services", "service-policies", "edge-router-policies", "identities")
+    | where EntityType in ("services", "servicePolicies", "edgeRouterPolicies", "serviceEdgeRouterPolicies", "identities")
     | project TimeGenerated, EventType, EntityType, IdentityId, RawData
   KQL
 
