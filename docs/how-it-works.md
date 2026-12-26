@@ -152,7 +152,7 @@ Three scheduled analytics rules and a workbook read from that table:
   authentications in a five-minute bin. It keys on
   `EventType in ("fail", "failed")`, not on `Success`.
 - **Configuration change** - fires on `entityChange` events touching `services`,
-  `service-policies`, `edge-router-policies`, or `identities`.
+  `servicePolicies`, `edgeRouterPolicies`, `serviceEdgeRouterPolicies`, or `identities`.
 - **Event silence** - fires when the table has received no event of any type for
   `event_silence_period` (one hour by default).
 
