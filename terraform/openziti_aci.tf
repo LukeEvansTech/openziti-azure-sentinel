@@ -50,6 +50,9 @@ locals {
   # exec 3>&1. The events: append is guarded against a duplicate top-level key,
   # same as the VM cloud-init did. Handler field names (connectionString/queue/
   # bufferSize/format) verified against v2.0.0 controller/events/servicebus_logger.go.
+  # The controller builds one handler, with its own buffer and connection, for each
+  # entry under events: (controller/controller.go getEventHandlerConfigs), so each
+  # event type has an entry of its own.
   # entityChange is limited to the entity types in its include list. The names are
   # the v2.0.0 store names (controller/db); the controller does not start with a
   # name it does not know, so check them when the image version changes.
@@ -64,15 +67,31 @@ locals {
       source /bootstrap.bash
       bootstrap config.yml
       if grep -qE '^events:' config.yml; then
-        echo "INFO: events: block already present in config.yml - not appending; check the servicebus handler manually"
+        echo "INFO: events: block already present in config.yml - not appending; check the servicebus handlers manually"
       else
         cat >> config.yml <<EOF
 
     events:
-      serviceBusLogger:
+      authenticationLogger:
         subscriptions:
           - type: authentication
+        handler:
+          type: servicebus
+          format: json
+          connectionString: "$SB_CONNECTION_STRING"
+          queue: "$SB_QUEUE"
+          bufferSize: 100
+      circuitLogger:
+        subscriptions:
           - type: circuit
+        handler:
+          type: servicebus
+          format: json
+          connectionString: "$SB_CONNECTION_STRING"
+          queue: "$SB_QUEUE"
+          bufferSize: 100
+      entityChangeLogger:
+        subscriptions:
           - type: entityChange
             include:
               - services

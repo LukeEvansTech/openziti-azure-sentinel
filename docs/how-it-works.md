@@ -11,14 +11,30 @@ the controller ships a native **`servicebus`** event sink, so it can push those 
 straight into an Azure Service Bus queue with no host log agent.
 
 The sink is configured in the controller's `config.yml`. This deployment subscribes to three
-event types and points the handler at the queue:
+event types, each with a handler of its own that points at the queue:
 
 ```yaml
 events:
-  serviceBusLogger:
+  authenticationLogger:
     subscriptions:
       - type: authentication
+    handler:
+      type: servicebus
+      format: json
+      connectionString: "<servicebus_send_connection_string output>"
+      queue: openziti-events
+      bufferSize: 100
+  circuitLogger:
+    subscriptions:
       - type: circuit
+    handler:
+      type: servicebus
+      format: json
+      connectionString: "<servicebus_send_connection_string output>"
+      queue: openziti-events
+      bufferSize: 100
+  entityChangeLogger:
+    subscriptions:
       - type: entityChange
         include:
           - services
@@ -33,6 +49,9 @@ events:
       queue: openziti-events
       bufferSize: 100
 ```
+
+The controller creates one handler for each entry under `events:`, with its own buffer and
+connection, so the event types are sent independently of each other.
 
 `include` limits `entityChange` to the listed entity types. The names are those of OpenZiti
 v2.0.0, and the controller does not start with a name it does not know.
@@ -127,13 +146,15 @@ The row lands in the **`OpenZitiEvents_CL`** custom table, with these columns:
 `TimeGenerated`, `Namespace`, `EventType`, `EventSrcId`, `IdentityId`, `ServiceId`,
 `EntityType`, `Success`, and the `RawData` dynamic object.
 
-Two scheduled analytics rules and a workbook read from that table:
+Three scheduled analytics rules and a workbook read from that table:
 
 - **Authentication-failure spike** - flags an identity with more than five failed
   authentications in a five-minute bin. It keys on
   `EventType in ("fail", "failed")`, not on `Success`.
 - **Configuration change** - fires on `entityChange` events touching `services`,
   `service-policies`, `edge-router-policies`, or `identities`.
+- **Event silence** - fires when the table has received no event of any type for
+  `event_silence_period` (one hour by default).
 
 !!! warning "Success is not a reliable outcome flag"
     In OpenZiti v2.0.0 an authentication event can carry `event_type: "success"` while
