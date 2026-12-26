@@ -10,7 +10,7 @@ OpenZiti's controller has an events subsystem that produces a structured JSON st
 the controller ships a native **`servicebus`** event sink, so it can push those events
 straight into an Azure Service Bus queue with no host log agent.
 
-The sink is configured in the controller's `config.yml`. This deployment subscribes to five
+The sink is configured in the controller's `config.yml`. This deployment subscribes to three
 event types and points the handler at the queue:
 
 ```yaml
@@ -18,10 +18,14 @@ events:
   serviceBusLogger:
     subscriptions:
       - type: authentication
-      - type: apiSession
-      - type: session
       - type: circuit
       - type: entityChange
+        include:
+          - services
+          - servicePolicies
+          - edgeRouterPolicies
+          - serviceEdgeRouterPolicies
+          - identities
     handler:
       type: servicebus
       format: json
@@ -29,6 +33,9 @@ events:
       queue: openziti-events
       bufferSize: 100
 ```
+
+`include` limits `entityChange` to the listed entity types. The names are those of OpenZiti
+v2.0.0, and the controller does not start with a name it does not know.
 
 The `servicebus` handler only takes a SAS connection string - there is no managed-identity
 path in the shipped code - so a Send-only authorisation rule's connection string goes
@@ -56,15 +63,18 @@ peek the queue over a managed identity to scale from zero, so a connection strin
 required for the trigger to fire at all.
 
 The Function itself is deliberately trivial and schema-stable. All it does is pull the
-event timestamp into `TimeGenerated` and drop the whole event object into a `RawData`
-column - the entire shaping step is these few lines:
+event timestamp into `TimeGenerated` and put the event object, without its credential
+fields, into a `RawData` column - the entire shaping step is these few lines:
 
 ```python
 def shape(event: dict) -> dict:
     """Map an OpenZiti event to the DCR stream schema: TimeGenerated + RawData."""
     ts = event.get("timestamp") or datetime.now(timezone.utc).isoformat()
-    return {"TimeGenerated": ts, "RawData": event}
+    return {"TimeGenerated": ts, "RawData": drop_credentials(event)}
 ```
+
+`drop_credentials()` removes a fixed list of field names (`CREDENTIAL_FIELDS` in
+`function/shared.py`) at every depth, and leaves every other field as the controller sent it.
 
 It then uploads the shaped record to the Azure Monitor **Logs Ingestion API**:
 
@@ -115,7 +125,7 @@ Two details in that KQL are load-bearing:
 
 The row lands in the **`OpenZitiEvents_CL`** custom table, with these columns:
 `TimeGenerated`, `Namespace`, `EventType`, `EventSrcId`, `IdentityId`, `ServiceId`,
-`EntityType`, `Success`, and the full `RawData` dynamic object.
+`EntityType`, `Success`, and the `RawData` dynamic object.
 
 Two scheduled analytics rules and a workbook read from that table:
 

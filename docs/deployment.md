@@ -82,10 +82,14 @@ events:
   serviceBusLogger:
     subscriptions:
       - type: authentication
-      - type: apiSession
-      - type: session
       - type: circuit
       - type: entityChange
+        include:
+          - services
+          - servicePolicies
+          - edgeRouterPolicies
+          - serviceEdgeRouterPolicies
+          - identities
     handler:
       type: servicebus
       format: json
@@ -93,6 +97,9 @@ events:
       queue: openziti-events
       bufferSize: 100
 ```
+
+`include` limits `entityChange` to the listed entity types. The names are those of OpenZiti
+v2.0.0, and the controller does not start with a name it does not know.
 
 The `servicebus` handler only takes a SAS connection string - it does not support managed
 identity - so the Send-only rule's connection string goes into the controller config

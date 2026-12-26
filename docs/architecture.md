@@ -67,10 +67,10 @@ account keeps shared keys enabled.
 ### Ingestion design
 
 The Function is a thin, schema-stable passthrough: it pulls the
-event `timestamp` into `TimeGenerated` and puts the whole event object into a
-`RawData` dynamic column, then uploads. All column projection lives in the DCR
-transform, so the parsed schema can change with a DCR edit and no code change
-or redeploy. The transform uses
+event `timestamp` into `TimeGenerated` and puts the event object, without its
+credential fields, into a `RawData` dynamic column, then uploads. All column
+projection lives in the DCR transform, so the parsed schema can change with a
+DCR edit and no code change or redeploy. The transform uses
 `iif(isnotempty(tostring(x)), tostring(x), tostring(y))` rather than
 `coalesce()`, because the ingestion-time KQL subset does not provide
 `coalesce()`. That pattern is needed to reconcile OpenZiti's mixed casing: most
