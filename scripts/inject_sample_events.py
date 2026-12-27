@@ -11,7 +11,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
-SAMPLES = [
+SAMPLES: list[dict[str, object]] = [
     {
         "namespace": "authentication",
         "event_src_id": "ctrl1",
@@ -78,6 +78,7 @@ def sample_message(event: dict, now: datetime) -> str:
 
 
 def main() -> None:
+    # pylint: disable-next=import-outside-toplevel
     from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 1

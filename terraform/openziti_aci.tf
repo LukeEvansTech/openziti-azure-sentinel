@@ -65,10 +65,10 @@ locals {
       cp -a /persist/. /ziti-controller/
       # Check the generated layout without printing the saved settings.
       if grep -qE '^  serviceBusLogger:' config.yml ||
-         ! grep -qE '^  authenticationLogger:' config.yml ||
-         ! grep -qE '^  circuitLogger:' config.yml ||
-         ! grep -qE '^  entityChangeLogger:' config.yml ||
-         ! grep -qE '^        include:' config.yml; then
+        ! grep -qE '^  authenticationLogger:' config.yml ||
+        ! grep -qE '^  circuitLogger:' config.yml ||
+        ! grep -qE '^  entityChangeLogger:' config.yml ||
+        ! grep -qE '^        include:' config.yml; then
         echo "WARN: Review the saved events block before using this demo. See Upgrading a saved demo in the deployment guide." >&2
       fi
     else
