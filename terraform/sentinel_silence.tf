@@ -3,7 +3,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "event_silence" {
   name                       = "openziti-event-silence-${local.suffix}"
   log_analytics_workspace_id = local.workspace_id
   display_name               = "OpenZiti event table silent"
-  description                = "OpenZitiEvents_CL holds no event for the last period (${var.event_silence_period}, set by event_silence_period)."
+  description                = "OpenZitiEvents_CL has no TimeGenerated value in the last scheduled window (${var.event_silence_period}, set by event_silence_period)."
   severity                   = "Medium"
   # Equal on purpose: each run checks one whole period and runs do not overlap,
   # so each silent period raises one alert. A silence that starts just after a

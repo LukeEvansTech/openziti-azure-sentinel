@@ -47,7 +47,7 @@ variable "enable_analytics_rules" {
 
 variable "event_silence_period" {
   type        = string
-  description = "How long OpenZitiEvents_CL may receive no events before a Sentinel rule alerts, as an ISO 8601 duration: PT1H to PT23H, or P1D to P14D. Raise it for an environment that is normally quiet for longer. Used only when enable_analytics_rules = true."
+  description = "Length of each non-overlapping TimeGenerated window checked for zero events, as an ISO 8601 duration: PT1H to PT23H, or P1D to P14D. Raise it for an environment that is normally quiet for longer. Used only when enable_analytics_rules = true."
   default     = "PT1H"
 
   # Sentinel accepts at most 14 days for a scheduled rule's frequency and period.

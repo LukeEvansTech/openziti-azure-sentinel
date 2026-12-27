@@ -153,8 +153,11 @@ Three scheduled analytics rules and a workbook read from that table:
   `EventType in ("fail", "failed")`, not on `Success`.
 - **Configuration change** - fires on `entityChange` events touching `services`,
   `servicePolicies`, `edgeRouterPolicies`, `serviceEdgeRouterPolicies`, or `identities`.
-- **Event silence** - fires when the table has received no event of any type for
-  `event_silence_period` (one hour by default).
+- **Event silence** - checks consecutive `event_silence_period` windows (one hour by default)
+  and fires for each window with no event timestamp. The timestamp comes from the
+  controller, so older events arriving now can still leave the window empty. A gap
+  spanning two occupied windows can be missed. A continuing gap can take up to two
+  periods to trigger an alert, plus scheduling delay.
 
 !!! warning "Success is not a reliable outcome flag"
     In OpenZiti v2.0.0 an authentication event can carry `event_type: "success"` while

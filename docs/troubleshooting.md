@@ -38,9 +38,9 @@ For the full data flow and design rationale, see
     buffer. Events that were still waiting in the buffer are not sent.
 
 - **The "OpenZiti event table silent" rule raises an alert.**
-  - Cause: `OpenZitiEvents_CL` received no event of any type for
-    `event_silence_period`. The controller is stopped, the events do not reach the
-    table, or the network is quiet for longer than the period.
+  - The last scheduled window contained no `TimeGenerated` values. Check for
+    delayed delivery of older events and controller clock drift as well as a
+    stopped controller, interrupted delivery or a quiet network.
   - Fix: check that the controller runs, then its log and the other entries in
     this section. Raise `event_silence_period` if the network is normally quiet for
     that long.
