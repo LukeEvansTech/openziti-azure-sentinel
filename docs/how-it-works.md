@@ -157,7 +157,11 @@ Three scheduled analytics rules and a workbook read from that table:
   and fires for each window with no event timestamp. The timestamp comes from the
   controller, so older events arriving now can still leave the window empty. A gap
   spanning two occupied windows can be missed. A continuing gap can take up to two
-  periods to trigger an alert, plus scheduling delay.
+  periods to trigger an alert, plus scheduling delay. With `expect_authentication_events`,
+  the same rule counts only `authentication` events, so it also fires while other event
+  types keep arriving. That is the default with the demo controller, whose event generator
+  logs in every minute. Without the demo controller the rule counts every event, unless
+  you set the variable to `true`.
 
 !!! warning "Success is not a reliable outcome flag"
     In OpenZiti v2.0.0 an authentication event can carry `event_type: "success"` while

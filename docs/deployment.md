@@ -170,6 +170,7 @@ a worked configuration.
 | `workspace_resource_id` | `""` | Existing Log Analytics workspace resource ID, used when `create_workspace = false`. |
 | `enable_analytics_rules` | `true` | Deploy the three scheduled analytics rules. Requires the target workspace to be Sentinel-onboarded. |
 | `event_silence_period` | `PT1H` | Length of each event-time window checked for zero rows: `PT1H` to `PT23H`, or `P1D` to `P14D`. Raise it for a network that is normally quiet for longer. |
+| `expect_authentication_events` | `null` | Alert on a window with no `authentication` events, even while other event types arrive. `null` follows `deploy_demo_controller`. Set `true` only if every window normally has logins. |
 | `retention_in_days` | `30` | Workspace/table retention (PerGB2018 floor is 30; must be >= the target workspace retention when reusing one). |
 | `resource_provider_registrations` | `extended` | azurerm resource-provider registration mode. Use `none` on governed subscriptions with providers pre-registered. |
 | `budget_amount` | `20` | Monthly resource-group budget amount, in your billing currency, for the alert. `0` disables the budget. |
