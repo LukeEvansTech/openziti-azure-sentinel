@@ -9,8 +9,7 @@ Usage: python scripts/inject_sample_events.py [count]
 import json
 import subprocess
 import sys
-
-from azure.servicebus import ServiceBusClient, ServiceBusMessage
+from datetime import datetime, timezone
 
 SAMPLES = [
     {
@@ -74,7 +73,13 @@ def tf_output(name: str) -> str:
     ).strip()
 
 
+def sample_message(event: dict, now: datetime) -> str:
+    return json.dumps({**event, "timestamp": now.isoformat()})
+
+
 def main() -> None:
+    from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
     count = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     conn = tf_output("servicebus_send_connection_string")
     queue = tf_output("queue_name")
@@ -83,7 +88,8 @@ def main() -> None:
         with sender:
             for _ in range(count):
                 for ev in SAMPLES:
-                    sender.send_messages(ServiceBusMessage(json.dumps(ev)))
+                    body = sample_message(ev, datetime.now(timezone.utc))
+                    sender.send_messages(ServiceBusMessage(body))
     print(f"sent {count * len(SAMPLES)} messages to {queue}")
 
 

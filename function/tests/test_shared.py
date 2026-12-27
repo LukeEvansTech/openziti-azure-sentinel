@@ -1,10 +1,27 @@
 import copy
+import json
+import runpy
+from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 from shared import drop_credentials, shape
 
 # Stands in for any credential value; built at run time, never a literal.
 FILLER = "x" * 12
+
+
+def test_policy_sample_has_send_time():
+    script = Path(__file__).resolve().parents[2] / "scripts" / "inject_sample_events.py"
+    samples = runpy.run_path(str(script))
+    policy = next(
+        e for e in samples["SAMPLES"] if e.get("entityType") == "servicePolicies"
+    )
+    before = policy.copy()
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    event = json.loads(samples["sample_message"](policy, now))
+    assert shape(event)["RawData"]["timestamp"] == now.isoformat()
+    assert policy == before
 
 
 def test_shape_uses_event_timestamp():
