@@ -29,6 +29,10 @@ budget_contact_email = ""
 # Check each event-time window (PT1H-PT23H or P1D-P14D) for zero rows. Raise it
 # if your network is normally quiet for more than an hour:
 # event_silence_period   = "PT4H"
+# Also alert on a window without authentication events while other event types
+# arrive. Only for a network where every window normally has logins (the demo
+# controller turns this on by itself):
+# expect_authentication_events = true
 # If your target workspace is not yet Sentinel-onboarded:
 # enable_analytics_rules = false
 # On governed subscriptions with pre-registered resource providers:

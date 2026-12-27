@@ -57,6 +57,12 @@ variable "event_silence_period" {
   }
 }
 
+variable "expect_authentication_events" {
+  type        = bool
+  description = "Whether every event_silence_period window should contain authentication events. true makes the silence rule alert on a window without them, even while other event types arrive; false alerts only on a window with no events at all. null (default) follows deploy_demo_controller, whose event generator logs in every minute. Used only when enable_analytics_rules = true."
+  default     = null
+}
+
 variable "retention_in_days" {
   type        = number
   description = "Workspace retention (PerGB2018 floor is 30). Moot at teardown."

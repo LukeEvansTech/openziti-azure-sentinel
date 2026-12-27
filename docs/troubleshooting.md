@@ -45,6 +45,15 @@ For the full data flow and design rationale, see
     this section. Raise `event_silence_period` if the network is normally quiet for
     that long.
 
+- **The "OpenZiti authentication events silent" rule raises an alert.**
+  - The silence rule has this name when `expect_authentication_events` applies. The
+    last scheduled window contained no `authentication` events. `Events` in the
+    alert's query result is the number of events of all types in that window.
+  - Fix: if `Events` is `0`, follow the entry above. If not, check the
+    `authenticationLogger` entry and its handler in the controller log, and on the
+    demo the `event-gen` container. If your network can go that long without a login,
+    raise `event_silence_period` or set `expect_authentication_events = false`.
+
 - **Controller reconnects endlessly and no messages arrive.**
   - Cause: a bad SAS key or wrong queue name. The sink treats `401`/`403`/`404`
     as connection errors and enters an infinite reconnect loop rather than failing
