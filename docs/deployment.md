@@ -51,6 +51,18 @@ behaviour and retry logic - run `./scripts/deploy.ps1`, `./scripts/verify.ps1`, 
     reason, and events keep buffering on the queue until the Function can write, so nothing
     is lost.
 
+### Python packages of the Function
+
+`function/requirements.in` lists the packages the Function uses, and
+`function/requirements.txt` is the lock made from it: every package with an exact version and
+hashes. `deploy.sh` checks the two files first, and the publish build installs the lock with
+hash checking. `function/requirements-dev.in` and `function/requirements-dev.txt` do the same
+for the test tools. To change a package, edit the `.in` file and run the `uv` command at the
+top of the matching `.txt` file from the root of the repository.
+
+The locks are made for Python 3.12, the version in `terraform/function.tf`. `azure-functions`
+1.x supports Python up to 3.12, and 2.x needs Python 3.13 or later, so change the two together.
+
 ### Upgrading a saved demo
 
 Replacing the container restores the saved configuration and PKI from Azure
