@@ -3,6 +3,7 @@ import json
 import runpy
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from shared import drop_credentials, shape
@@ -36,11 +37,27 @@ def test_shape_uses_event_timestamp():
     assert out["RawData"] == event
 
 
-def test_shape_synthesizes_timestamp_when_missing():
-    event = {"namespace": "session", "event_type": "created"}
-    out = shape(event)
-    assert out["TimeGenerated"] is not None
-    assert out["RawData"] == event
+@pytest.mark.parametrize("fields", [{}, {"timestamp": ""}, {"timestamp": None}])
+def test_shape_synthesizes_timestamp_when_missing_or_empty(fields):
+    event = {"namespace": "session", "event_type": "created", **fields}
+    original = event.copy()
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    with patch("shared.datetime") as clock:
+        clock.now.return_value = now
+        out = shape(event)
+        clock.now.assert_called_once_with(timezone.utc)
+    assert out == {"TimeGenerated": now.isoformat(), "RawData": original}
+    assert event == original
+
+
+def test_dcr_projects_the_shaped_time_unchanged():
+    # Check the configured transform without running KQL in Azure.
+    monitor = Path(__file__).resolve().parents[2] / "terraform" / "monitor.tf"
+    text = monitor.read_text(encoding="utf-8")
+    query = text.split("transform_kql = <<-KQL", 1)[1].split("KQL", 1)[0]
+    before, projection = query.rsplit("| project ", 1)
+    assert "TimeGenerated" not in before
+    assert "TimeGenerated" in [column.strip() for column in projection.split(",")]
 
 
 @pytest.mark.parametrize(

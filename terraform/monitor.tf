@@ -88,7 +88,6 @@ resource "azurerm_monitor_data_collection_rule" "this" {
     output_stream = local.stream_name
     transform_kql = <<-KQL
       source
-      | extend TimeGenerated = todatetime(RawData.timestamp)
       | extend Namespace  = tostring(RawData.namespace)
       | extend EventType  = iif(isnotempty(tostring(RawData.event_type)), tostring(RawData.event_type), tostring(RawData.eventType))
       | extend EventSrcId = tostring(RawData.event_src_id)
