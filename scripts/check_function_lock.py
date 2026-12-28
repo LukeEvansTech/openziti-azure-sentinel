@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check that function/requirements.txt is a complete lock of requirements.in.
+"""Check that function/requirements.txt agrees with requirements.in.
 
 Every entry in the lock must have an exact version and a SHA-256 hash, and every
 version in requirements.in must be the version in the lock. Reads the two files
-only: no network, no packages. deploy.sh and deploy.ps1 run it first.
+only: no network, no packages. It does not know the indirect packages; CI compiles
+the lock again to check those. deploy.sh and deploy.ps1 run this check first.
 Usage: python scripts/check_function_lock.py [function directory]
 """
 

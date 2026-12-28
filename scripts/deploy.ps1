@@ -6,9 +6,21 @@ Set-Location (Join-Path $PSScriptRoot "..")
 
 # The publish build installs function/requirements.txt with hash checking. Stop
 # before any change when that lock does not match function/requirements.in.
-# Windows installs Python as "python"; elsewhere it can be "python3" only.
-$python = Get-Command python, python3 -CommandType Application `
-    -ErrorAction SilentlyContinue | Select-Object -First 1
+# Windows installs Python as "python" or "py"; elsewhere it can be "python3" only.
+# Use the first one that runs: "python" can be a stub that starts no Python.
+$python = $null
+$candidates = Get-Command python, python3, py -CommandType Application `
+    -ErrorAction SilentlyContinue
+foreach ($candidate in $candidates) {
+    try {
+        & $candidate.Source -c "import sys; sys.exit(sys.version_info < (3, 9))" *> $null
+    }
+    catch { continue }
+    if ($LASTEXITCODE -eq 0) {
+        $python = $candidate
+        break
+    }
+}
 if (-not $python) {
     Write-Error "Python not found. Install Python 3.12."
     exit 1
