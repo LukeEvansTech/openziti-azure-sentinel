@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The publish build installs function/requirements.txt with hash checking. Stop
+# before any change when that lock does not match function/requirements.in.
+python3 scripts/check_function_lock.py
+
 if ! az account show >/dev/null 2>&1; then
     echo "Not logged into Azure CLI. Run: az login" >&2
     exit 1

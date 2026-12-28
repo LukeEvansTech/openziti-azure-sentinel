@@ -1,4 +1,19 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>LukeEvansTech/renovate-config"],
+
+  // The pip-compile manager updates function/requirements*.in and compiles the
+  // lock next to each with the uv command in the lock's header.
+  "pip-compile": {
+    managerFilePatterns: ["/^function/requirements(-dev)?\\.txt$/"],
+    lockFileMaintenance: { enabled: true },
+  },
+  packageRules: [
+    {
+      description: "The pip-compile manager above maintains these two locks.",
+      matchManagers: ["pip_requirements"],
+      matchFileNames: ["function/requirements*.txt"],
+      enabled: false,
+    },
+  ],
 }

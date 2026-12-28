@@ -4,6 +4,18 @@
 # $LASTEXITCODE because native commands do not throw.
 Set-Location (Join-Path $PSScriptRoot "..")
 
+# The publish build installs function/requirements.txt with hash checking. Stop
+# before any change when that lock does not match function/requirements.in.
+# Windows installs Python as "python"; elsewhere it can be "python3" only.
+$python = Get-Command python, python3 -CommandType Application `
+    -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $python) {
+    Write-Error "Python not found. Install Python 3.12."
+    exit 1
+}
+& $python.Source scripts/check_function_lock.py
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
 az account show *> $null
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Not logged into Azure CLI. Run: az login"
