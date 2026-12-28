@@ -81,9 +81,10 @@ Listen connection string, not managed identity: the Consumption scale controller
 peek the queue over a managed identity to scale from zero, so a connection string is
 required for the trigger to fire at all.
 
-The Function itself is deliberately trivial and schema-stable. All it does is pull the
-event timestamp into `TimeGenerated` and put the event object, without its credential
-fields, into a `RawData` column - the entire shaping step is these few lines:
+The Function copies the event timestamp into `TimeGenerated`. If the timestamp is
+missing or empty, the Function uses the current UTC time. It removes credential
+fields from the event and puts the remaining fields in `RawData` without adding a
+timestamp to the original event.
 
 ```python
 def shape(event: dict) -> dict:
@@ -107,12 +108,12 @@ uses a connection string; the upload uses managed identity.)
 
 ## 4. The DCR transforms
 
-The record reaches the DCR through the Data Collection Endpoint, and an **ingestion-time KQL
-transform** does all the column projection before the row is written:
+The Data Collection Endpoint passes the record to the DCR. Its ingestion-time KQL
+transform keeps the typed `TimeGenerated` value from the Function and extracts the
+other event columns from `RawData`.
 
 ```kql
 source
-| extend TimeGenerated = todatetime(RawData.timestamp)
 | extend Namespace  = tostring(RawData.namespace)
 | extend EventType  = iif(isnotempty(tostring(RawData.event_type)),
                           tostring(RawData.event_type),
@@ -154,8 +155,9 @@ Three scheduled analytics rules and a workbook read from that table:
 - **Configuration change** - fires on `entityChange` events touching `services`,
   `servicePolicies`, `edgeRouterPolicies`, `serviceEdgeRouterPolicies`, or `identities`.
 - **Event silence** - checks consecutive `event_silence_period` windows (one hour by default)
-  and fires for each window with no event timestamp. The timestamp comes from the
-  controller, so older events arriving now can still leave the window empty. A gap
+  and fires for each window with no event timestamp. An older controller timestamp
+  can still leave the current window empty. Events without a timestamp count in the
+  window when the Function processed them. A gap
   spanning two occupied windows can be missed. A continuing gap can take up to two
   periods to trigger an alert, plus scheduling delay. With `expect_authentication_events`,
   the same rule counts only `authentication` events, so it also fires while other event
