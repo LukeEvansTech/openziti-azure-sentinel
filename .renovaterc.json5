@@ -15,5 +15,11 @@
       matchFileNames: ["function/requirements*.txt"],
       enabled: false,
     },
+    {
+      description: "azure-functions 2 requires Python 3.13. Drop this rule when python_version in terraform/function.tf is 3.13 or later.",
+      matchManagers: ["pip-compile"],
+      matchPackageNames: ["azure-functions"],
+      allowedVersions: "<2",
+    },
   ],
 }
