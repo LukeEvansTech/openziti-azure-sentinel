@@ -10,12 +10,7 @@ resource "azurerm_storage_account" "fn" {
   shared_access_key_enabled       = true
   allow_nested_items_to_be_public = false
   min_tls_version                 = "TLS1_2"
-
-  sas_policy {
-    expiration_period = "01.00:00:00"
-  }
-
-  tags = local.tags
+  tags                            = local.tags
 }
 
 resource "azurerm_service_plan" "fn" {

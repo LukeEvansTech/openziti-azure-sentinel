@@ -25,4 +25,5 @@ jobs:
       checkov-frameworks: github_actions,terraform
       # Accepted for a demo on the cheapest plan: no private network, no spare instances or zones, no
       # customer-managed keys, and keys where the runtime, Azure Files and the OpenZiti sink need them.
-      checkov-skip-check: CKV_GIT_1,CKV_GIT_3,CKV_GIT_5,CKV_GIT_6,CKV_AZURE_33,CKV_AZURE_59,CKV_AZURE_98,CKV_AZURE_199,CKV_AZURE_201,CKV_AZURE_202,CKV_AZURE_203,CKV_AZURE_204,CKV_AZURE_206,CKV_AZURE_212,CKV_AZURE_221,CKV_AZURE_225,CKV_AZURE_235,CKV_AZURE_245,CKV2_AZURE_1,CKV2_AZURE_28,CKV2_AZURE_33,CKV2_AZURE_38,CKV2_AZURE_40
+      # No limit on signed links: this plan runs the function from a long-lived one.
+      checkov-skip-check: CKV_GIT_1,CKV_GIT_3,CKV_GIT_5,CKV_GIT_6,CKV_AZURE_33,CKV_AZURE_59,CKV_AZURE_98,CKV_AZURE_199,CKV_AZURE_201,CKV_AZURE_202,CKV_AZURE_203,CKV_AZURE_204,CKV_AZURE_206,CKV_AZURE_212,CKV_AZURE_221,CKV_AZURE_225,CKV_AZURE_235,CKV_AZURE_245,CKV2_AZURE_1,CKV2_AZURE_28,CKV2_AZURE_33,CKV2_AZURE_38,CKV2_AZURE_40,CKV2_AZURE_41
