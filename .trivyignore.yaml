@@ -1,0 +1,17 @@
+---
+# Accepted findings.
+# This is a demo that runs on the cheapest plan. docs/architecture.md describes it.
+misconfigurations:
+  - id: AZU-0012
+    paths: &storage
+      - terraform/function.tf
+      - terraform/openziti_aci.tf
+    statement: >-
+      The Consumption plan and the container group have no network to allow, so the accounts stay open
+      to any network. Access needs the account key.
+  - id: AZU-0057
+    paths: *storage
+    statement: Request logging costs more than the demo's storage is worth.
+  - id: AZU-0061
+    paths: *storage
+    statement: Turning on double encryption replaces the account, which would break a running demo.

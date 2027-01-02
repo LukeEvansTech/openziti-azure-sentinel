@@ -10,7 +10,12 @@ resource "azurerm_storage_account" "fn" {
   shared_access_key_enabled       = true
   allow_nested_items_to_be_public = false
   min_tls_version                 = "TLS1_2"
-  tags                            = local.tags
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+  }
+
+  tags = local.tags
 }
 
 resource "azurerm_service_plan" "fn" {
@@ -27,6 +32,7 @@ resource "azurerm_linux_function_app" "fn" {
   resource_group_name = azurerm_resource_group.this.name
   location            = azurerm_resource_group.this.location
   service_plan_id     = azurerm_service_plan.fn.id
+  https_only          = true
 
   storage_account_name       = azurerm_storage_account.fn.name
   storage_account_access_key = azurerm_storage_account.fn.primary_access_key

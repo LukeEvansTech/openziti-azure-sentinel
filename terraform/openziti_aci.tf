@@ -17,7 +17,12 @@ resource "azurerm_storage_account" "ziti" {
   shared_access_key_enabled       = true
   allow_nested_items_to_be_public = false
   min_tls_version                 = "TLS1_2"
-  tags                            = local.tags
+
+  sas_policy {
+    expiration_period = "01.00:00:00"
+  }
+
+  tags = local.tags
 }
 
 resource "azurerm_storage_share" "ziti" {
