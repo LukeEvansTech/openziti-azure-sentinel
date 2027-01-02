@@ -27,6 +27,7 @@ resource "azurerm_linux_function_app" "fn" {
   resource_group_name = azurerm_resource_group.this.name
   location            = azurerm_resource_group.this.location
   service_plan_id     = azurerm_service_plan.fn.id
+  https_only          = true
 
   storage_account_name       = azurerm_storage_account.fn.name
   storage_account_access_key = azurerm_storage_account.fn.primary_access_key
